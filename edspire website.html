@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edspire: Free ESL Learning Portal</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom font for a friendly, educational feel */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .lesson-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .lesson-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* CSS for Verb Flashcard Flip Effect */
+        .card-flipper {
+            perspective: 1000px;
+            height: 350px;
+            width: 300px;
+            margin: 0 auto;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            transition: opacity 0.3s;
+        }
+        .card-front {
+            background-color: #ffffff;
+            border: 4px solid #3b82f6; /* Blue border */
+            color: #1e40af;
+            z-index: 2;
+        }
+        .card-back {
+            background-color: #fff7ed;
+            border: 4px solid #f97316; /* Orange border */
+            color: #4b5563;
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header & Navigation (Dark Blue) -->
+    <header class="bg-blue-600 shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-white flex items-center">
+                <i data-lucide="book-open-check" class="w-6 h-6 mr-2"></i>
+                Edspire Portal
+            </div>
+            <nav class="hidden md:flex space-x-6">
+                <a href="#lessons" class="text-white hover:text-blue-200 transition duration-150">Lessons</a>
+                <a href="#activities" class="text-white hover:text-blue-200 transition duration-150">Activities</a>
+                <a href="#qa" class="text-white hover:text-blue-200 transition duration-150">Q&A Corner</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero-section" class="bg-white py-16 md:py-24 text-center border-b-4 border-blue-400">
+        <div class="max-w-4xl mx-auto px-6">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-blue-700 mb-4">
+                Welcome to Edspire! Your new portal for English learning!
+            </h1>
+            <p class="text-xl text-gray-600 mb-8">
+                Free resources to help young learners (ages 6-12) master English grammar and vocabulary. Let's learn together!
+            </p>
+            <a href="#lessons" class="inline-block bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transform hover:scale-105 transition duration-300">
+                Start Learning Now!
+            </a>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+
+        <!-- Activity Navigation -->
+        <div id="activity-navigation" class="mb-8 hidden">
+            <button id="back-to-lessons" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded-lg shadow transition duration-200 flex items-center">
+                <i data-lucide="arrow-left" class="w-5 h-5 mr-2"></i> Back to Lessons
+            </button>
+        </div>
+
+        <!-- Learning Modules Section (Visible by default) -->
+        <section id="lessons-section" class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 border-b-4 border-orange-500 pb-2 mb-8 flex items-center">
+                <i data-lucide="graduation-cap" class="w-7 h-7 mr-2 text-orange-500"></i>
+                Basic Skills Lessons (Click to Start Activity!)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Lesson 1: Basic Nouns (Noun Generator & Sorter) -->
+                <div class="lesson-card bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                    <h3 class="text-xl font-semibold text-blue-600 mb-3 flex items-center">
+                        <i data-lucide="tag" class="w-5 h-5 mr-2"></i>
+                        Lesson 1: Noun Generator & Sorter
+                    </h3>
+                    <p class="text-gray-600 mb-4">
+                        Practice identifying common nouns and categorize them into what you know and what you're still learning!
+                    </p>
+                    <button onclick="startActivity('noun-sorter')" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-2 px-4 rounded-lg shadow transition duration-200">
+                        Start Activity &rarr;
+                    </button>
+                </div>
+                <!-- Lesson 2: Simple Verbs (Flashcard Animator) -->
+                <div class="lesson-card bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                    <h3 class="text-xl font-semibold text-blue-600 mb-3 flex items-center">
+                        <i data-lucide="zap" class="w-5 h-5 mr-2"></i>
+                        Lesson 2: Verb Flashcard Animator
+                    </h3>
+                    <p class="text-gray-600 mb-4">
+                        Learn action words! Use flashcards that show a word and then animate the action on the back (using an emoji and description).
+                    </p>
+                    <button onclick="startActivity('verb-flashcards')" class="w-full mt-2 bg-orange-500 hover:bg-orange-600 text-white font-medium py-2 px-4 rounded-lg shadow transition duration-200">
+                        Start Activity &rarr;
+                    </button>
+                </div>
+                <!-- Lesson 3: Adjectives (Sentence Builder) -->
+                <div class="lesson-card bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                    <h3 class="text-xl font-semibold text-blue-600 mb-3 flex items-center">
+                        <i data-lucide="feather" class="w-5 h-5 mr-2"></i>
+                        Lesson 3: Adjective Sentence Builder
+                    </h3>
+                    <p class="text-gray-600 mb-4">
+                        New Topic! Learn how **adjectives** modify nouns. Build descriptive sentences using colorful words like 'bright,' 'fluffy,' and 'loud.'
+                    </p>
+                    <button onclick="startActivity('adjective-builder')" class="w-full mt-2 bg-orange-500 hover:bg-orange-600 text-white font-medium py-2 px-4 rounded-lg shadow transition duration-200">
+                        Start Activity &rarr;
+                    </button>
+                </div>
+                <!-- Add more lessons here -->
+            </div>
+        </section>
+
+        <!-- Dynamic Activity Container (Hidden by default) -->
+        <section id="activity-container" class="hidden min-h-[500px]">
+            <!-- Content will be injected here based on activityId -->
+        </section>
+
+        <!-- Activities Section (Original Vocabulary Flashcards) -->
+        <section id="activities" class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 border-b-4 border-orange-500 pb-2 mb-8 flex items-center">
+                <i data-lucide="gamepad" class="w-7 h-7 mr-2 text-orange-500"></i>
+                Vocabulary Activities
+            </h2>
+
+            <!-- Simple Flashcard Interface (MVP) - This remains an extra vocabulary tool -->
+            <div class="bg-orange-50 p-6 rounded-xl shadow-md mb-8">
+                <h3 class="text-2xl font-semibold text-blue-700 mb-4">Vocabulary Flashcards!</h3>
+                <div id="flashcard-container" class="relative bg-white border-2 border-blue-300 rounded-lg shadow-inner w-full max-w-sm mx-auto h-40 flex items-center justify-center cursor-pointer transition-all duration-300 transform hover:scale-[1.02]">
+                    <div id="flashcard-front" class="text-3xl font-bold text-blue-600 absolute transition-opacity duration-500 opacity-100 p-4">
+                        Curious
+                    </div>
+                    <div id="flashcard-back" class="text-xl text-gray-700 absolute transition-opacity duration-500 opacity-0 p-4">
+                        (Eager to know or learn something)
+                    </div>
+                </div>
+                <div class="flex justify-center space-x-4 mt-6">
+                    <button id="next-flashcard" class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg shadow transition duration-200">
+                        Next Word <i data-lucide="arrow-right" class="w-5 h-5 inline-block ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Placeholder -->
+            <div class="bg-white p-6 rounded-xl shadow-md border border-gray-100">
+                <h3 class="text-xl font-semibold text-blue-600 mb-3 flex items-center">
+                    <i data-lucide="puzzle" class="w-5 h-5 mr-2"></i>
+                    Spelling Quiz Game (Coming Soon!)
+                </h3>
+                <p class="text-gray-600">We are working on fun games to help you practice spelling and word recognition. Check back soon!</p>
+            </div>
+        </section>
+
+        <!-- Anonymous Q&A Section (Firestore Powered) -->
+        <section id="qa" class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 border-b-4 border-orange-500 pb-2 mb-8 flex items-center">
+                <i data-lucide="message-square" class="w-7 h-7 mr-2 text-orange-500"></i>
+                Anonymous Q&A Corner
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Q&A Submission Form -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg border border-blue-200">
+                    <h3 class="text-xl font-semibold text-blue-700 mb-4">Ask a Question!</h3>
+                    <p class="text-sm text-gray-500 mb-4">Ask anything about English you don't understand. Your question will be posted anonymously!</p>
+
+                    <form id="qa-form">
+                        <textarea id="question-text" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="Type your question here (e.g., What is an adjective?)" required></textarea>
+                        <button type="submit" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg shadow transition duration-200 flex items-center justify-center">
+                            <i data-lucide="send" class="w-5 h-5 mr-2"></i>
+                            Send Anonymously
+                        </button>
+                    </form>
+                    <p id="message-box" class="mt-4 text-center hidden text-sm"></p>
+                </div>
+
+                <!-- Q&A Display Area -->
+                <div class="lg:col-span-2">
+                    <h3 class="text-xl font-semibold text-gray-700 mb-4">Recent Questions from Students</h3>
+                    <div id="questions-list" class="space-y-4">
+                        <div class="bg-gray-100 p-4 rounded-lg text-gray-500 text-center">
+                            Loading questions...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-blue-600 text-white py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 Edspire Project. Developed by a passionate student volunteer team.</p>
+            <p class="text-sm mt-1">Providing free, quality English learning for every child.</p>
+        </div>
+    </footer>
+
+    <!-- Custom Confirmation Modal (Hidden by default) -->
+    <div id="confirmation-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 hidden flex items-center justify-center transition-opacity duration-300">
+        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full transform transition-all duration-300 scale-95 opacity-0" id="modal-content">
+            <h3 class="text-lg font-bold text-red-600 mb-4 flex items-center">
+                <i data-lucide="alert-triangle" class="w-5 h-5 mr-2"></i> Confirm Deletion
+            </h3>
+            <p id="modal-message" class="text-gray-700 mb-6">Are you sure you want to proceed?</p>
+            <div class="flex justify-end space-x-3">
+                <button id="modal-cancel" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded-lg transition duration-150">
+                    Cancel
+                </button>
+                <button id="modal-confirm" class="bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition duration-150">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JavaScript and Firebase Setup -->
+    <script type="module">
+        // Import necessary Firebase modules, including new ones for delete/update
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, deleteDoc, updateDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- GLOBAL VARIABLES (Provided by Canvas Environment) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-edspire-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db;
+        let auth;
+        let userId = null;
+        let isAuthReady = false;
+
+        // --- CUSTOM CONFIRMATION MODAL LOGIC (for non-alert use) ---
+        const modal = document.getElementById('confirmation-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalMessage = document.getElementById('modal-message');
+        const modalConfirm = document.getElementById('modal-confirm');
+        const modalCancel = document.getElementById('modal-cancel');
+
+        const showCustomConfirmation = (message) => {
+            return new Promise((resolve) => {
+                modalMessage.textContent = message;
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.style.opacity = '1';
+                    modalContent.style.transform = 'scale(1)';
+                    modalContent.style.opacity = '1';
+                }, 10);
+
+                const confirmHandler = () => {
+                    closeModal();
+                    resolve(true);
+                };
+                const cancelHandler = () => {
+                    closeModal();
+                    resolve(false);
+                };
+
+                const closeModal = () => {
+                    modal.style.opacity = '0';
+                    modalContent.style.transform = 'scale(0.95)';
+                    modalContent.style.opacity = '0';
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                    }, 300);
+
+                    modalConfirm.removeEventListener('click', confirmHandler);
+                    modalCancel.removeEventListener('click', cancelHandler);
+                };
+
+                modalConfirm.addEventListener('click', confirmHandler);
+                modalCancel.addEventListener('click', cancelHandler);
+            });
+        };
+
+        // Utility function to show messages
+        const showMessage = (text, type = 'success') => {
+            const messageBox = document.getElementById('message-box');
+            messageBox.textContent = text;
+            messageBox.className = `mt-4 p-3 rounded-lg text-sm transition duration-300 block ${type === 'success' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`;
+            messageBox.classList.remove('hidden');
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 5000);
+        };
+
+        // --- FIREBASE INITIALIZATION AND AUTHENTICATION ---
+        const initializeFirebase = async () => {
+            if (!firebaseConfig) {
+                console.error("Firebase config is missing.");
+                showMessage("Database error: Configuration not found.", 'error');
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        isAuthReady = true;
+                        console.log("Firebase initialized. User ID:", userId);
+                        loadQuestions(); // Start loading data once authenticated
+                    } else {
+                        console.log("Signed out or anonymous sign-in failed.");
+                        isAuthReady = false;
+                    }
+                });
+
+            } catch (error) {
+                console.error("Error during Firebase initialization or sign-in:", error);
+                showMessage(`Initialization failed: ${error.message}`, 'error');
+            }
+        };
+
+        // --- Q&A SUBMISSION LOGIC ---
+        const qaForm = document.getElementById('qa-form');
+        qaForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!isAuthReady) {
+                showMessage("Database is not ready. Please wait a moment.", 'error');
+                return;
+            }
+
+            const questionText = document.getElementById('question-text').value.trim();
+            if (!questionText) return;
+
+            try {
+                // The Q&A is public for all users to see, so it goes into the public artifact path
+                const qaCollectionRef = collection(db, `artifacts/${appId}/public/data/edspire_qa`);
+                
+                await addDoc(qaCollectionRef, {
+                    question: questionText,
+                    timestamp: serverTimestamp(),
+                    submittedBy: userId, 
+                    answer: null, // Initialize answer as null
+                });
+
+                document.getElementById('question-text').value = '';
+                showMessage("Question submitted! A volunteer will answer it soon.");
+
+            } catch (error) {
+                console.error("Error adding document:", error);
+                showMessage(`Failed to submit question: ${error.message}`, 'error');
+            }
+        });
+
+        // --- Q&A DELETION LOGIC ---
+        window.deleteQuestion = async (docId) => {
+            if (!db || !userId) {
+                showMessage("Database or authentication error.", 'error');
+                return;
+            }
+            
+            // Check if the element exists before attempting to delete
+            const questionElement = document.getElementById(`question-${docId}`);
+            if (!questionElement) return;
+
+            // Use the custom confirmation modal
+            if (await showCustomConfirmation('Are you sure you want to delete this question? This action cannot be undone.')) {
+                try {
+                    const docRef = doc(db, `artifacts/${appId}/public/data/edspire_qa`, docId);
+                    await deleteDoc(docRef);
+                    showMessage("Question successfully deleted.");
+                } catch (error) {
+                    console.error("Error deleting document:", error);
+                    showMessage(`Failed to delete question: ${error.message}`, 'error');
+                }
+            }
+        };
+
+        // --- Q&A ANSWER SUBMISSION LOGIC ---
+        window.submitAnswer = async (docId) => {
+            if (!db || !userId) {
+                showMessage("Database or authentication error.", 'error');
+                return;
+            }
+
+            // The textarea ID is unique per question: answer-text-DOC_ID
+            const answerTextarea = document.getElementById(`answer-text-${docId}`);
+            const answer = answerTextarea ? answerTextarea.value.trim() : null;
+
+            if (!answer) {
+                showMessage("Please type an answer before submitting.", 'error');
+                return;
+            }
+
+            try {
+                const docRef = doc(db, `artifacts/${appId}/public/data/edspire_qa`, docId);
+                await updateDoc(docRef, {
+                    answer: answer,
+                    answeredBy: userId,
+                    answeredAt: serverTimestamp()
+                });
+                showMessage("Answer submitted successfully! Thank you, volunteer!");
+            } catch (error) {
+                console.error("Error updating document:", error);
+                showMessage(`Failed to submit answer: ${error.message}`, 'error');
+            }
+        };
+
+
+        // --- Q&A REAL-TIME LOADING LOGIC ---
+        const loadQuestions = () => {
+            if (!db) return;
+
+            const questionsList = document.getElementById('questions-list');
+            questionsList.innerHTML = ''; // Clear loading message
+
+            // Query: Public collection, ordered by most recent first
+            const qaCollectionRef = collection(db, `artifacts/${appId}/public/data/edspire_qa`);
+            const q = query(qaCollectionRef, orderBy('timestamp', 'desc'));
+
+            onSnapshot(q, (snapshot) => {
+                questionsList.innerHTML = ''; // Clear current list
+                if (snapshot.empty) {
+                    questionsList.innerHTML = '<div class="bg-gray-100 p-4 rounded-lg text-gray-500 text-center">No questions submitted yet. Be the first to ask!</div>';
+                    return;
+                }
+
+                snapshot.docs.forEach(doc => {
+                    const data = doc.data();
+                    const docId = doc.id; // Get the document ID!
+                    // Date formatting (handling potential null timestamp during first addDoc)
+                    const date = data.timestamp ? new Date(data.timestamp.toDate()).toLocaleDateString() : 'Just now';
+                    
+                    const isOwner = userId && data.submittedBy === userId;
+                    const isAnswered = !!data.answer;
+
+                    // Delete button HTML (only visible if user is the owner)
+                    const deleteButtonHtml = isOwner ? 
+                        `<button onclick="deleteQuestion('${docId}')" class="text-red-500 hover:text-red-700 text-xs font-semibold ml-auto flex items-center p-1 rounded-full hover:bg-red-100 transition duration-150">
+                            <i data-lucide="trash-2" class="w-3 h-3 mr-1"></i> Delete
+                        </button>` : '';
+
+                    // Answer form HTML (only visible if not answered)
+                    const answerFormHtml = !isAnswered ? `
+                        <div class="mt-4 border-t pt-3">
+                            <textarea id="answer-text-${docId}" rows="2" class="w-full p-2 border border-gray-300 rounded-lg text-sm focus:ring-orange-500 focus:border-orange-500" placeholder="Type your volunteer answer here..."></textarea>
+                            <button onclick="submitAnswer('${docId}')" class="mt-2 bg-orange-500 hover:bg-orange-600 text-white font-medium py-1 px-4 rounded-lg text-sm shadow transition duration-200">
+                                Post Answer (Volunteer)
+                            </button>
+                        </div>
+                    ` : '';
+
+                    // Answer display HTML
+                    const answerDisplayHtml = isAnswered ? `
+                        <div class="bg-white p-3 rounded-lg mt-3 border-l-4 border-green-500 shadow-inner">
+                            <p class="text-sm text-green-700 font-semibold mb-1 flex items-center">
+                                <i data-lucide="check" class="w-4 h-4 mr-1"></i> Volunteer Answer:
+                            </p>
+                            <p class="text-gray-700 italic text-md">${data.answer}</p>
+                            <p class="text-xs text-gray-500 mt-2">
+                                Answered by: <span class="font-mono text-gray-700">${data.answeredBy.substring(0, 8)}...</span>
+                            </p>
+                        </div>
+                    ` : '';
+
+
+                    const item = `
+                        <div id="question-${docId}" class="bg-blue-50 p-4 rounded-xl shadow-md border-l-4 border-blue-400">
+                            <div class="flex items-start justify-between mb-1">
+                                <p class="font-medium text-blue-700">Q: ${data.question}</p>
+                                ${deleteButtonHtml}
+                            </div>
+                            <p class="text-xs text-gray-500">
+                                Asked anonymously (ID: <span class="font-mono text-gray-700">${data.submittedBy.substring(0, 8)}...</span>)
+                            </p>
+                            ${answerDisplayHtml}
+                            ${answerFormHtml}
+                        </div>
+                    `;
+                    questionsList.innerHTML += item;
+                });
+                // Re-create lucide icons after injecting new HTML
+                lucide.createIcons(); 
+
+            }, (error) => {
+                console.error("Error listening to questions:", error);
+                questionsList.innerHTML = '<div class="bg-red-100 p-4 rounded-lg text-red-700 text-center">Error loading questions.</div>';
+            });
+        };
+
+        // --- VOCABULARY FLASHCARD LOGIC (Original Activity Section) ---
+        const vocabList = [
+            { word: "Curious", definition: "Eager to know or learn something new." },
+            { word: "Ancient", definition: "Something that belongs to the very distant past." },
+            { word: "Journey", definition: "An act of traveling from one place to another." },
+            { word: "Whisper", definition: "To speak very softly or quietly." },
+            { word: "Magnify", definition: "To make something appear larger than it is." },
+            { word: "Tremble", definition: "To shake involuntarily, often from fear or cold." },
+            { word: "Explore", definition: "To travel in or through an unfamiliar area to learn about it." },
+            { word: "Exhausted", definition: "Extremely tired; completely worn out." },
+            { word: "Splendid", definition: "Magnificent or very impressive." }
+        ];
+
+        let currentVocabIndex = 0;
+        let isFront = true;
+
+        const cardContainer = document.getElementById('flashcard-container');
+        const cardFront = document.getElementById('flashcard-front');
+        const cardBack = document.getElementById('flashcard-back');
+        const nextButton = document.getElementById('next-flashcard');
+
+        const updateCardContent = () => {
+            cardFront.textContent = vocabList[currentVocabIndex].word;
+            cardBack.textContent = `(${vocabList[currentVocabIndex].definition})`;
+        };
+
+        const toggleCard = () => {
+            if (isFront) {
+                // Show Back
+                cardFront.style.opacity = '0';
+                setTimeout(() => {
+                    cardBack.style.opacity = '1';
+                }, 100);
+            } else {
+                // Show Front (Word)
+                cardBack.style.opacity = '0';
+                setTimeout(() => {
+                    cardFront.style.opacity = '1';
+                }, 100);
+            }
+            isFront = !isFront;
+        };
+
+        const nextWord = () => {
+            currentVocabIndex = (currentVocabIndex + 1) % vocabList.length;
+            if (!isFront) {
+                // If back is showing, flip to front before changing content
+                cardBack.style.opacity = '0';
+                cardFront.style.opacity = '1';
+                isFront = true;
+            }
+            // Delay content update to allow transition
+            setTimeout(updateCardContent, 500); 
+        };
+
+        // --- VIEW MANAGEMENT LOGIC for Lesson Activities ---
+        const lessonsSection = document.getElementById('lessons-section');
+        const activityContainer = document.getElementById('activity-container');
+        const activityNav = document.getElementById('activity-navigation');
+        const backButton = document.getElementById('back-to-lessons');
+        
+        // New elements fetched for hiding
+        const heroSection = document.getElementById('hero-section');
+        const activitiesSection = document.getElementById('activities');
+        const qaSection = document.getElementById('qa');
+
+
+        window.startActivity = (activityId) => {
+            // Hide main lesson dashboard elements and other sections
+            lessonsSection.classList.add('hidden');
+            heroSection.classList.add('hidden');
+            activitiesSection.classList.add('hidden');
+            qaSection.classList.add('hidden');
+
+            // Show activity interface
+            activityContainer.classList.remove('hidden');
+            activityNav.classList.remove('hidden');
+            renderActivity(activityId);
+        };
+
+        const showLessons = () => {
+            // Show main lesson dashboard elements and other sections
+            lessonsSection.classList.remove('hidden');
+            heroSection.classList.remove('hidden');
+            activitiesSection.classList.remove('hidden');
+            qaSection.classList.remove('hidden');
+
+            // Hide activity interface
+            activityContainer.classList.add('hidden');
+            activityNav.classList.add('hidden');
+            activityContainer.innerHTML = ''; // Clear content
+        };
+
+        backButton.addEventListener('click', showLessons);
+
+        const renderActivity = (activityId) => {
+            activityContainer.innerHTML = ''; // Clear previous activity
+
+            switch (activityId) {
+                case 'noun-sorter':
+                    renderNounSorter();
+                    break;
+                case 'verb-flashcards':
+                    renderVerbFlashcards();
+                    break;
+                case 'adjective-builder':
+                    renderAdjectiveBuilder();
+                    break;
+                default:
+                    activityContainer.innerHTML = '<p class="text-center text-red-500">Activity not found.</p>';
+            }
+        };
+
+        // --- ACTIVITY 1: NOUN SORTER (Lesson 1) ---
+        const nouns = ["cat", "house", "friend", "book", "river", "cloud", "pencil", "doctor", "chair", "music", "bicycle", "mountain", "pizza", "shoe", "school", "sky", "desk", "sister"];
+        let nounIndex = 0;
+        let knownNouns = [];
+        let learningNouns = [];
+
+        const updateNounSorterUI = () => {
+            const nounDisplay = document.getElementById('current-noun');
+            const knownList = document.getElementById('known-nouns-list');
+            const learningList = document.getElementById('learning-nouns-list');
+
+            if (nounIndex < nouns.length) {
+                nounDisplay.textContent = nouns[nounIndex].toUpperCase();
+                document.getElementById('noun-actions').classList.remove('hidden');
+                document.getElementById('noun-finished').classList.add('hidden');
+            } else {
+                nounDisplay.textContent = "Activity Finished!";
+                document.getElementById('noun-actions').classList.add('hidden');
+                document.getElementById('noun-finished').classList.remove('hidden');
+            }
+
+            knownList.innerHTML = knownNouns.map(n => `<li class="bg-green-100 p-2 rounded-lg">${n}</li>`).join('');
+            learningList.innerHTML = learningNouns.map(n => `<li class="bg-orange-100 p-2 rounded-lg">${n}</li>`).join('');
+            
+            document.getElementById('known-count').textContent = knownNouns.length;
+            document.getElementById('learning-count').textContent = learningNouns.length;
+        };
+
+        const handleNounSort = (isKnown) => {
+            if (nounIndex < nouns.length) {
+                const currentNoun = nouns[nounIndex];
+                if (isKnown) {
+                    knownNouns.push(currentNoun);
+                } else {
+                    learningNouns.push(currentNoun);
+                }
+                nounIndex++;
+                updateNounSorterUI();
+            }
+        };
+
+        const renderNounSorter = () => {
+            nounIndex = 0;
+            knownNouns = [];
+            learningNouns = [];
+
+            activityContainer.innerHTML = `
+                <div class="max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg">
+                    <h3 class="text-3xl font-bold text-blue-700 mb-6 text-center">Noun Generator & Sorter 🏷️</h3>
+                    
+                    <div class="flex flex-col items-center justify-center mb-8">
+                        <p class="text-lg text-gray-600 mb-3">Is this a noun you know?</p>
+                        <div id="current-noun" class="text-5xl font-extrabold text-blue-600 bg-blue-100 p-6 rounded-xl shadow-md min-w-[300px] text-center transform transition-all duration-300">
+                            ${nouns[0].toUpperCase()}
+                        </div>
+                    </div>
+
+                    <div id="noun-actions" class="flex justify-center space-x-6">
+                        <button id="btn-know" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-200">
+                            I Know This!
+                        </button>
+                        <button id="btn-learning" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-200">
+                            Still Learning
+                        </button>
+                    </div>
+                    <p id="noun-finished" class="text-2xl text-center text-green-700 font-semibold hidden mt-4">Great job! You finished the list.</p>
+
+                    <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8 border-t pt-8">
+                        <div>
+                            <h4 class="text-xl font-semibold text-green-600 mb-3 flex items-center"><i data-lucide="check-circle" class="w-5 h-5 mr-2"></i> Known Nouns (<span id="known-count">0</span>)</h4>
+                            <ul id="known-nouns-list" class="space-y-2 text-sm max-h-64 overflow-y-auto"></ul>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-semibold text-orange-600 mb-3 flex items-center"><i data-lucide="alert-triangle" class="w-5 h-5 mr-2"></i> Learning Nouns (<span id="learning-count">0</span>)</h4>
+                            <ul id="learning-nouns-list" class="space-y-2 text-sm max-h-64 overflow-y-auto"></ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons(); // Re-render icons
+
+            document.getElementById('btn-know').onclick = () => handleNounSort(true);
+            document.getElementById('btn-learning').onclick = () => handleNounSort(false);
+
+            updateNounSorterUI();
+        };
+
+        // --- ACTIVITY 2: VERB FLASHCARDS (Lesson 2) ---
+        const verbs = [
+            { word: "Run", emoji: "🏃", description: "Move quickly on foot." },
+            { word: "Jump", emoji: "🤸", description: "Push off the ground and leap into the air." },
+            { word: "Read", emoji: "📖", description: "Look at and comprehend the meaning of written words." },
+            { word: "Sleep", emoji: "😴", description: "Rest and unconscious state." },
+            { word: "Eat", emoji: "🍔", description: "Put food into the mouth and swallow it." },
+            { word: "Draw", emoji: "🖍️", description: "Produce a picture or diagram." },
+            { word: "Sing", emoji: "🎤", description: "Make musical sounds with the voice." }
+        ];
+        let currentVerbIndex = 0;
+        let isVerbFront = true;
+
+        const toggleVerbCard = () => {
+            const card = document.getElementById('verb-card');
+            card.classList.toggle('flipped');
+
+            const front = document.getElementById('verb-front');
+            const back = document.getElementById('verb-back');
+            
+            // This logic is mostly handled by the CSS transition on .card-inner
+            isVerbFront = !isVerbFront;
+        };
+
+        const nextVerb = () => {
+            currentVerbIndex = (currentVerbIndex + 1) % verbs.length;
+            isVerbFront = true;
+            const card = document.getElementById('verb-card');
+            
+            // Fade card out to smoothly change content
+            card.classList.add('opacity-0');
+
+            setTimeout(() => {
+                const verb = verbs[currentVerbIndex];
+                document.getElementById('verb-front-text').textContent = verb.word.toUpperCase();
+                document.getElementById('verb-back-emoji').textContent = verb.emoji;
+                document.getElementById('verb-back-desc').textContent = verb.description;
+
+                card.classList.remove('flipped'); // Reset flip state
+                card.classList.remove('opacity-0'); // Fade back in
+            }, 300);
+        };
+
+        const renderVerbFlashcards = () => {
+            currentVerbIndex = 0;
+            isVerbFront = true;
+            const initialVerb = verbs[0];
+
+            activityContainer.innerHTML = `
+                <div class="max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg text-center">
+                    <h3 class="text-3xl font-bold text-blue-700 mb-6">Verb Flashcards & Action Viewer ⚡</h3>
+                    <p class="text-gray-600 mb-8">Click the card to see the action!</p>
+
+                    <div id="verb-card" class="card-flipper cursor-pointer shadow-xl transition duration-300 hover:shadow-2xl">
+                        <div class="card-inner">
+                            <!-- Front Face: Word -->
+                            <div id="verb-front" class="card-face card-front opacity-100">
+                                <i data-lucide="zap" class="w-10 h-10 mb-4"></i>
+                                <div id="verb-front-text" class="text-4xl font-bold">${initialVerb.word.toUpperCase()}</div>
+                                <p class="text-sm mt-4">Tap to see the action!</p>
+                            </div>
+                            <!-- Back Face: Action (Emoji/Description) -->
+                            <div id="verb-back" class="card-face card-back opacity-100">
+                                <div id="verb-back-emoji" class="text-7xl mb-4">${initialVerb.emoji}</div>
+                                <div id="verb-back-desc" class="text-lg font-semibold text-orange-700">${initialVerb.description}</div>
+                                <p class="text-sm mt-4 text-gray-500">This is what it means to **${initialVerb.word}**.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="btn-next-verb" class="mt-8 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-200">
+                        Next Verb <i data-lucide="arrow-right" class="w-5 h-5 inline-block ml-1"></i>
+                    </button>
+                </div>
+            `;
+            lucide.createIcons();
+            // Attach event listeners
+            document.getElementById('verb-card').onclick = toggleVerbCard;
+            document.getElementById('btn-next-verb').onclick = nextVerb;
+        };
+
+
+        // --- ACTIVITY 3: ADJECTIVE SENTENCE BUILDER (Lesson 3) ---
+        const adjectives = ["bright", "fluffy", "loud", "quiet", "big", "small", "happy", "sad", "fast", "slow", "blue", "orange", "smart", "silly"];
+        const subjects = ["The dog", "My teacher", "The ball", "A cloud", "The flower", "An apple", "The car"];
+        const verbsForAdj = ["is", "was", "looks", "seems", "feels", "smells"];
+
+        let currentAdjIndex = 0;
+
+        const getRandomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        const generateSentence = () => {
+            const subject = getRandomItem(subjects);
+            const verb = getRandomItem(verbsForAdj);
+            const adjective = adjectives[currentAdjIndex];
+
+            document.getElementById('sentence-subject').textContent = subject;
+            document.getElementById('sentence-verb').textContent = verb;
+            document.getElementById('sentence-adjective').textContent = adjective;
+            
+            document.getElementById('next-word-indicator').textContent = `(${currentAdjIndex + 1} of ${adjectives.length} adjectives used)`;
+            
+            // Show the full sentence
+            const fullSentence = `${subject} ${verb} ${adjective}.`;
+            document.getElementById('full-sentence-display').textContent = fullSentence;
+            
+            // Example usage for context
+            document.getElementById('adjective-example').innerHTML = `
+                **Definition:** An adjective describes a noun. In your sentence, <span class="font-bold text-orange-600">${subject}</span> is the noun being described as <span class="font-bold text-blue-600">${adjective}</span>.
+            `;
+        };
+
+        const nextAdjective = () => {
+            currentAdjIndex = (currentAdjIndex + 1) % adjectives.length;
+            generateSentence();
+        };
+
+
+        const renderAdjectiveBuilder = () => {
+            currentAdjIndex = 0;
+            
+            activityContainer.innerHTML = `
+                <div class="max-w-4xl mx-auto p-6 bg-white rounded-xl shadow-lg text-center">
+                    <h3 class="text-3xl font-bold text-blue-700 mb-6">Adjective Sentence Builder 🎨</h3>
+                    <p class="text-gray-600 mb-8">
+                        Adjectives are **describing words**. Click "Next Word" to see a new adjective and build a simple sentence with it!
+                    </p>
+
+                    <div class="p-8 bg-blue-50 border-4 border-blue-300 rounded-xl shadow-inner mb-8">
+                        <p class="text-xl font-medium text-gray-700 mb-4">
+                            Generated Sentence:
+                        </p>
+                        <div class="text-3xl font-bold text-gray-800">
+                            <span id="sentence-subject" class="text-orange-600">...</span>
+                            <span id="sentence-verb" class="text-gray-500">...</span>
+                            <span id="sentence-adjective" class="text-blue-600">...</span>.
+                        </div>
+                    </div>
+                    
+                    <p id="full-sentence-display" class="text-lg italic text-gray-700 mb-4 font-semibold"></p>
+                    <p id="adjective-example" class="text-md text-gray-500 mb-6"></p>
+
+                    <button id="btn-next-adjective" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-200">
+                        Next Word <i data-lucide="chevrons-right" class="w-5 h-5 inline-block ml-1"></i>
+                    </button>
+                    <p id="next-word-indicator" class="mt-4 text-sm text-gray-500">(1/${adjectives.length} adjectives used)</p>
+                </div>
+            `;
+            lucide.createIcons();
+            
+            // Initial generation and event listener setup
+            document.getElementById('btn-next-adjective').onclick = nextAdjective;
+            generateSentence(); // Run once to load the first word
+        };
+
+        // --- WINDOW LOAD EVENT ---
+        window.onload = () => {
+            // Initialize Lucide icons
+            lucide.createIcons();
+            
+            // Start Firebase
+            initializeFirebase();
+            
+            // Load initial vocab content for the original Activities section
+            if (cardContainer && nextButton) {
+                cardContainer.addEventListener('click', toggleCard);
+                nextButton.addEventListener('click', nextWord);
+                updateCardContent();
+            }
+        };
+
+    </script>
+
+</body>
+</html>
